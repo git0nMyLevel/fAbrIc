@@ -30,6 +30,11 @@ const openai = new OpenAI({
 //test to see if OpenAI API key is loaded
 //console.log("OpenAI Key Loaded:", process.env.OPENAI_API_KEY ? "Yes" : "No");
 
+//Run a healthchceck to see if the backend is loading or erroring it
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
 //generate new endpoint  for outfit suggestions
 app.post("/api/generate-outfit", async (req, res) => {
   try {

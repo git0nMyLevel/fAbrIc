@@ -1,68 +1,85 @@
-import { useState, useEffect } from 'react'
-//import reactLogo from './assets/react.svg'
-//import viteLogo from '/vite.svg'
-import './App.css'
+//import './App.css';
+import './index.css';
+import PromptBox from "./PromptBox"; //Imports the PromptBox React component we made
+import { useState, useEffect } from 'react'; //Allows us to use states to handle the page initially loading
+import { motion, AnimatePresence } from "framer-motion"; //For animations
 
-//Old default frontend code below, displays Vite logo and React logo, plus a counter
-/*
+//App code that calls on the PromptBox.jsx file to actually run the app
 function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
-*/
-
-//New frontend code here to test backend connection
-function App() {
-  const [outfit, setOutfit] = useState(null); //start as null state
-  const [loading, setLoading] = useState(true); //show while fetching 
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/outfit")
+    //Let's add an actual loading screen and not a fake timer
+    fetch("http://localhost:5000/api/health") //Calls the health endpoint in the backed index.js
       .then((res) => res.json())
       .then((data) => {
-        //console.log("Fetched data:", data) //test output to see what data houses
-        setOutfit(data.outfit);
-        setLoading(false);
+        if (data.status === "ok") {
+          setTimeout(() => {
+            setReady(true); //if we got an "ok" set app to ready
+          }, 4000);
+        } else {
+          setError("Backend not responding correctly"); //Return this if we error out
+        }
       })
-      .catch((err) => {
-        console.error(err);
-        setError("Failed to fetch outfit.");
-        setLoading(false);
-      });
+      .catch(() => setError("Failed to connect to backend"));
   }, []);
 
-  if (loading) return <p>Loading outfit...</p>;
-  if (error) return <p>{error}</p>;
-
+  //Manage our 3 states: Loading, Main UI, Error
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">Your Outfit Suggestion:</h1>
-      <p className="mt-2">{outfit}</p>
+    <div className="h-screen"> 
+      <AnimatePresence mode="wait"> {/*Add a smooth transition between the states*/}
+        {error ? (
+          //Error screen if something goes wrong
+          <motion.div
+            key="error"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8 }}
+            className="flex items-center justify-center h-screen"
+          >
+            <p className="text-lg text-red-600">{error}</p>
+          </motion.div>
+        ) : !ready ? (
+          //Loading screen while waiting for backend to be ready
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8 }}
+            className="flex  flex-col items-center justify-center h-screen bg-gradient-to-br from-indigo-100 via-pink-50 to-blue-100"
+          > 
+            {/*Add in a modern, clean spinner animation*/}
+            <div className="w-14 h-14 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin shadow-md"></div>
+
+            {/*Add in some clean branding*/}
+            <h1 className="mt-6 text-2xl font-bold text-gray-800 tracking-wide">
+              fAbrIc
+            </h1>
+
+            {/*Loading message*/}
+            <p className="text-lg text-gray-600">Opening up shop...</p> 
+
+            {/*Test Tailwind*/}
+            <div className="bg-red-500 text-white p-4">Tailwind Test</div>
+          </motion.div>
+        ) : (
+          //Main app UI once loading is done
+          <motion.div
+          key="main"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8 }}
+          className="p-6"
+          >
+            <h1 className="text-2xl font-bold text-center mb-4">fAbrIc</h1>
+            <PromptBox />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

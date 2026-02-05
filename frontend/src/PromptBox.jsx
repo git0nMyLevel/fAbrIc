@@ -22,6 +22,7 @@ export default function PromptBox () {
 
             const data = await res.json(); //Wait for a response then JSONify it
             setOutfit(data.outfit || "No suggestions recieved.");
+            setPrompt(""); //Clears user input
         } catch (err) {
             console.error("Error fetching outfit:", err);
             setOutfit("Error fetching outfit. Try again."); //If error
@@ -31,10 +32,10 @@ export default function PromptBox () {
     };
 
     return (
-        <div className="max-w-md mx-auto p-4">
-            <form onSubmit={handleSubmit} className="flex flex-col gap-2"> 
+        <div className="w-full max-w-xl mx-auto p-4 bg-white rounded-2x1 shadow-lg">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4"> 
                 <textarea //The textbox the usre ineracts with
-                    className="border rounded p-2"
+                    className="border rounded-lg p-3 focus:ring-2 focus:ring-blue-200 focus:outline-none"
                     placeholder="What kind of outfit are we looking for today?"
                     value={prompt} //Keeps synced with state
                     onChange={(e) => setPrompt(e.target.value)} //Updates state when the user types
@@ -42,7 +43,7 @@ export default function PromptBox () {
                 />
                 <button
                     type="submit" //When clicked sends to backend
-                    className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+                    className="bg-blue-500 text-white px-4 py-2 mx-auto rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={loading}
                 >
                     {loading ? "Let me see..." : "Get Outfit Suggestion"} 
@@ -50,9 +51,9 @@ export default function PromptBox () {
             </form>
 
             {outfit && (
-                <div className="mt-4 p-4 border rounded bg-gray-50">
-                    <strong>Your Outfit Suggestion:</strong>
-                    <p>{outfit}</p>
+                <div className="mt-4">
+                    <strong className="font-semibold text-gray-700 mb-2 block">Your Outfit Suggestion:</strong>
+                    <p className="text-gray-800 whitespace-pre-line leading-relaxed">{outfit}</p>
                 </div>
             )}
         </div>

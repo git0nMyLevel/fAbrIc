@@ -61,9 +61,7 @@ function App() {
 
             {/*Loading message*/}
             <p className="text-lg text-gray-600">Opening up shop...</p> 
-
-            {/*Test Tailwind*/}
-            <div className="bg-red-500 text-white p-4">Tailwind Test</div>
+            
           </motion.div>
         ) : (
           //Main app UI once loading is done
@@ -80,6 +78,10 @@ function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      
+      <footer className="w-full py-4 text-center text-gray-500 text-sm">
+        <p>&copy; 2026 fAbrIc. All rights reserved.</p>
+      </footer>
     </div>
   );
 }
